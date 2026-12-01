@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=60", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apsogos"
+version = "0.1.0"
+description = "A layered, terminal-based modular encryption program that can cipher and decipher text"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Benaiah Emmanuel", email = "benaiahemmanuel18@gmail.com" },
+]
+
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+apsogos = "apsogos.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
