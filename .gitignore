@@ -4,3 +4,4 @@
 *.egg-info
 test\__pycache__
 *.json
+.vscode/
