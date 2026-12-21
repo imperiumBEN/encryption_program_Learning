@@ -26,7 +26,7 @@ class FileHandler:
         return self.output_dir / raw_path
 
     def read_text(self, path: str | Path) -> str:
-        """Read UTF-8 text from an existing file, falling back to output_dir."""
+        """Read UTF-8 text from an existing file, returns a str(the file)."""
         candidate = Path(path).expanduser()
         if not candidate.exists() and not Path(path).is_absolute():
             fallback = self.output_dir / path
@@ -46,7 +46,7 @@ class FileHandler:
     def write_text(
         self, file_path: str | Path, content: str, overwrite: bool = False
     ) -> Path:
-        """Write UTF-8 text to disk safely, creating parent folders if needed."""
+        """Write UTF-8 text to disk safely, creating parent folders if needed, creates a new txt file."""
         target = self._resolve_write_path(file_path)
 
         if target.exists() and target.is_dir():
@@ -59,6 +59,6 @@ class FileHandler:
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8")
-            return target
+            return self._resolve_write_path(target)
         except (OSError, UnicodeEncodeError) as exc:
             raise FileOperationError(target, str(exc)) from exc
