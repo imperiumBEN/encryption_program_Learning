@@ -17,8 +17,8 @@ class EncryptionProtocol(ABC):
     def _validates_inputs(self, key: str, recursion_depth: int = 1):
         if not isinstance(key, str) or not key.strip():
             raise InvalidKeyError("Key cannot be an empty string")
-        if recursion_depth < 1 or recursion_depth > 5:
-            raise InvalidKeyError('Recursion depth must only be within 1 and 5')
+        if isinstance(recursion_depth,bool) or not isinstance(recursion_depth, int) or not (1 <= recursion_depth <= 5):
+            raise InvalidKeyError("Recursion depth must be a non negative integer between 1 and 5")
     @abstractmethod
     def encrypt(self, data: bytes, key: str,
                 recursion_depth: int=1)-> bytes:
@@ -42,13 +42,18 @@ class ProtocolRegistry:
         """Saves a valid ciphe into system registry"""
         if not isinstance(protocol, EncryptionProtocol):
             raise TypeError(f"Protocol: {protocol} is not a subset  of EncryptionProtocol")
-        if protocol.name.strip().lower() in self._protocols:
+        if not isinstance(protocol.name, str) or not protocol.name.strip():
+            raise ValueError(f"{protocol.name!r} is not supported.")
+        slug_protocol = protocol.name.strip().lower()
+        if  slug_protocol in self._protocols:
             raise ValueError("Trying to register a protocol that already exist !")
         self._protocols[protocol.name.strip().lower()] = protocol
 
 
     def get(self, name: str)-> EncryptionProtocol:
         """Lookup names from the system registry to see if a cipher exist"""
+        if not isinstance(name, str):
+            raise UnknownProtocolError(f"Protocol {name!r} is not supported.",self.list_protocols())
         slug = name.strip().lower()
         if slug in self._protocols:
             return self._protocols[slug]
